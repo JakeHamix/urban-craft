@@ -1,0 +1,35 @@
+/* ---------------------------------------------------------------------------
+   Kateřina Urbanová — small custom layer on top of Tailwind (Play CDN).
+   Tailwind does the heavy lifting; this file holds the palette + a few base rules.
+   --------------------------------------------------------------------------- */
+
+/* Colour palette as RGB channels so Tailwind opacity modifiers (e.g. bg-bg/85)
+   work. Change a colour here and it propagates everywhere. */
+:root {
+  --bg: 244 241 234;     /* #f4f1ea — warm paper        */
+  --ink: 20 17 15;       /* #14110f — near-black ink     */
+  --accent: 212 69 43;   /* #d4452b — vermilion accent   */
+  --muted: 107 100 92;   /* #6b645c — secondary text     */
+}
+
+/* Dark mode is WIRED but not yet shipped (no toggle in this pass). When a toggle
+   is added it sets `html.dark` (Tailwind darkMode:'class') — uncomment & tune:
+.dark {
+  --bg: 20 17 15;
+  --ink: 244 241 234;
+  --accent: 255 106 77;
+  --muted: 163 156 146;
+}
+*/
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Active language link — toggled by assets/js/i18n.js via aria-current. */
+[data-lang][aria-current="true"] {
+  color: rgb(var(--accent));
+  font-weight: 600;
+}

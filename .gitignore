@@ -1,0 +1,11 @@
+# Generated at deploy time from cs/index.html (see .github/workflows/deploy.yml)
+/en/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp

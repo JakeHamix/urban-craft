@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="meta.title">Kateřina Urbanová — knižní grafička</title>
+  <meta name="description" data-i18n-attr="content:meta.description"
+        content="Portfolio knižní grafičky Kateřiny Urbanové — návrh knižních obálek a typografie.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+
+  <!-- Fonts: Fraunces (display) + Inter (body) — starting point, see docs/DESIGN.md -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind via Play CDN — no build step. darkMode:'class' wires dark mode for later. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: 'rgb(var(--bg) / <alpha-value>)',
+            ink: 'rgb(var(--ink) / <alpha-value>)',
+            accent: 'rgb(var(--accent) / <alpha-value>)',
+            muted: 'rgb(var(--muted) / <alpha-value>)',
+          },
+          fontFamily: {
+            display: ['Fraunces', 'serif'],
+            body: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+
+<body class="font-body bg-bg text-ink antialiased">
+  <a href="#obsah" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:text-bg focus:px-4 focus:py-2 focus:rounded" data-i18n="a11y.skip">Přeskočit na obsah</a>
+
+  <!-- ============================== Header ============================== -->
+  <header class="sticky top-0 z-40 bg-bg/85 backdrop-blur border-b border-ink/10">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#obsah" class="font-display text-lg sm:text-xl font-semibold tracking-tight">Kateřina&nbsp;Urbanová</a>
+
+      <nav class="flex items-center gap-5 sm:gap-7 text-sm">
+        <a href="#obalky" class="hidden sm:inline hover:text-accent transition-colors" data-i18n="nav.work">Obálky</a>
+        <a href="#o-mne" class="hidden sm:inline hover:text-accent transition-colors" data-i18n="nav.about">O mně</a>
+        <a href="#kontakt" class="hidden sm:inline hover:text-accent transition-colors" data-i18n="nav.contact">Kontakt</a>
+        <span class="flex items-center gap-1 font-medium" aria-label="Language">
+          <a href="../cs/" data-lang="cs" class="px-1 hover:text-accent transition-colors">CZ</a>
+          <span class="text-ink/30" aria-hidden="true">/</span>
+          <a href="../en/" data-lang="en" class="px-1 hover:text-accent transition-colors">EN</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="obsah">
+    <!-- =============================== Hero =============================== -->
+    <section class="mx-auto max-w-6xl px-5 sm:px-8 pt-20 pb-24 sm:pt-28 sm:pb-32">
+      <p class="font-body text-sm sm:text-base uppercase tracking-[0.25em] text-accent" data-i18n="hero.eyebrow">Knižní grafička &amp; typografka</p>
+      <h1 class="mt-5 font-display font-black leading-[0.92] tracking-tight text-[clamp(3rem,12vw,9rem)]">
+        Kateřina<br>Urbanová
+      </h1>
+      <p class="mt-8 max-w-xl text-lg sm:text-xl text-muted" data-i18n="hero.tagline">Přes 75 knižních obálek pro českou beletrii i literaturu faktu.</p>
+      <a href="#obalky" class="mt-10 inline-flex items-center gap-2 bg-ink text-bg font-medium px-7 py-3.5 rounded-full hover:bg-accent transition-colors">
+        <span data-i18n="hero.cta">Prohlédnout obálky</span>
+        <i data-lucide="arrow-down" class="w-4 h-4"></i>
+      </a>
+    </section>
+
+    <!-- ============================== Obálky ============================== -->
+    <section id="obalky" class="bg-ink text-bg py-20 sm:py-28">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8">
+        <h2 class="font-display text-4xl sm:text-6xl font-bold tracking-tight" data-i18n="work.heading">Vybrané obálky</h2>
+        <p class="mt-4 max-w-xl text-bg/60" data-i18n="work.subheading">Výběr z knižních obálek. Náhledy doplníme — zatím ukázka názvů.</p>
+
+        <!-- TODO: replace these faux-cover placeholders with real cover images (see docs/ASSETS.md) -->
+        <div class="mt-12 grid grid-cols-2 md:grid-cols-3 gap-5 sm:gap-7">
+          <article class="aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#d4452b;color:#f6f2ea">
+            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Ocean Vuong</span>
+            <span class="font-display text-2xl sm:text-3xl leading-tight">Císař radosti</span>
+            <span class="font-body text-xs opacity-70">2026</span>
+          </article>
+          <article class="aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#2f4858;color:#f6f2ea">
+            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Barbara Kingsolver</span>
+            <span class="font-display text-2xl sm:text-3xl leading-tight">Demon Copperhead</span>
+            <span class="font-body text-xs opacity-70">2026</span>
+          </article>
+          <article class="aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#3a5a40;color:#f6f2ea">
+            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Mika Waltari</span>
+            <span class="font-display text-2xl sm:text-3xl leading-tight">Čtyři západy slunce</span>
+            <span class="font-body text-xs opacity-70">2025</span>
+          </article>
+          <article class="aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#6b4e3d;color:#f6f2ea">
+            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Jiří Březina</span>
+            <span class="font-display text-2xl sm:text-3xl leading-tight">V kopřivách</span>
+            <span class="font-body text-xs opacity-70">2025</span>
+          </article>
+          <article class="aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#b08968;color:#1a1410">
+            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-70">Beatriz Serrano</span>
+            <span class="font-display text-2xl sm:text-3xl leading-tight">Nespokojenost</span>
+            <span class="font-body text-xs opacity-60">2026</span>
+          </article>
+          <article class="aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#1f2933;color:#f6f2ea">
+            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Alena Binterová</span>
+            <span class="font-display text-2xl sm:text-3xl leading-tight">Za tichem: Česká Kanada</span>
+            <span class="font-body text-xs opacity-70">2026</span>
+          </article>
+        </div>
+
+        <a href="https://www.databazeknih.cz/autori-obalek/katerina-urbanova-46494" target="_blank" rel="noopener"
+           class="mt-12 inline-flex items-center gap-2 text-bg border-b border-accent pb-0.5 hover:text-accent transition-colors">
+          <span data-i18n="work.all">Zobrazit všech ~75 obálek na Databázi knih</span>
+          <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- =============================== O mně ============================== -->
+    <section id="o-mne" class="mx-auto max-w-6xl px-5 sm:px-8 py-20 sm:py-28">
+      <div class="grid md:grid-cols-[2fr_3fr] gap-10 sm:gap-16 items-start">
+        <!-- TODO: replace with a real portrait (see docs/ASSETS.md) -->
+        <div class="aspect-[4/5] rounded-sm bg-accent/15 border border-ink/10 flex items-center justify-center">
+          <span class="font-display text-7xl sm:text-8xl text-accent/40 select-none">KU</span>
+        </div>
+        <div>
+          <h2 class="font-display text-4xl sm:text-6xl font-bold tracking-tight" data-i18n="about.heading">O mně</h2>
+          <!-- TODO: replace placeholder bio with Kateřina's real text -->
+          <p class="mt-6 text-lg sm:text-xl leading-relaxed text-muted" data-i18n="about.body">Kateřina Urbanová navrhuje knižní obálky pro přední česká nakladatelství — od beletrie po literaturu faktu. Věnuje se typografii, sazbě a celkové vizuální podobě knihy. (Tento medailonek je zatím provizorní a doplníme ho.)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= Co dělám ============================= -->
+    <section class="border-y border-ink/10 bg-bg py-20 sm:py-28">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8">
+        <h2 class="font-display text-4xl sm:text-6xl font-bold tracking-tight" data-i18n="services.heading">Co dělám</h2>
+        <div class="mt-12 grid sm:grid-cols-3 gap-10">
+          <div>
+            <i data-lucide="book-open" class="w-8 h-8 text-accent"></i>
+            <h3 class="mt-4 font-display text-2xl font-semibold" data-i18n="services.covers.title">Návrh knižních obálek</h3>
+            <p class="mt-2 text-muted" data-i18n="services.covers.body">Koncept, typografie a finální podoba obálky — od beletrie po literaturu faktu.</p>
+          </div>
+          <div>
+            <i data-lucide="type" class="w-8 h-8 text-accent"></i>
+            <h3 class="mt-4 font-display text-2xl font-semibold" data-i18n="services.typography.title">Typografie &amp; sazba</h3>
+            <p class="mt-2 text-muted" data-i18n="services.typography.body">Práce s písmem, kompozicí a detailem napříč celou knihou.</p>
+          </div>
+          <div>
+            <i data-lucide="newspaper" class="w-8 h-8 text-accent"></i>
+            <h3 class="mt-4 font-display text-2xl font-semibold" data-i18n="services.editorial.title">Editorial &amp; print</h3>
+            <p class="mt-2 text-muted" data-i18n="services.editorial.body">Vizuální koncept tiskovin a doprovodných materiálů.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== Kontakt ============================= -->
+    <section id="kontakt" class="mx-auto max-w-6xl px-5 sm:px-8 py-20 sm:py-28">
+      <h2 class="font-display text-4xl sm:text-6xl font-bold tracking-tight" data-i18n="contact.heading">Spojme se</h2>
+      <p class="mt-4 max-w-xl text-lg text-muted" data-i18n="contact.body">Máte rukopis, který hledá svou tvář? Napište mi.</p>
+      <!-- TODO: replace with real email + social links -->
+      <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 text-lg">
+        <a href="mailto:ahoj@katerinaurbanova.cz" class="font-display text-2xl sm:text-3xl border-b border-accent pb-1 hover:text-accent transition-colors">ahoj@katerinaurbanova.cz</a>
+        <a href="#" class="inline-flex items-center gap-2 text-muted hover:text-accent transition-colors">
+          <!-- Inline Instagram glyph — Lucide dropped brand icons, so we don't depend on it for this -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg> Instagram
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== Footer ============================== -->
+  <footer class="border-t border-ink/10">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8 py-8 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between text-sm text-muted">
+      <span>© 2026 Kateřina Urbanová</span>
+      <span data-i18n="footer.rights">Všechna práva vyhrazena.</span>
+    </div>
+  </footer>
+
+  <!-- ============================== Scripts ============================== -->
+  <script src="https://cdn.jsdelivr.net/npm/i18next@23/dist/umd/i18next.min.js"></script>
+  <script src="../assets/js/i18n.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

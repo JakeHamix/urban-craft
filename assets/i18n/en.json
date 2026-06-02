@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "title": "Kateřina Urbanová — book-cover designer",
+    "description": "Portfolio of book-cover designer Kateřina Urbanová — cover design and typography."
+  },
+  "a11y": {
+    "skip": "Skip to content"
+  },
+  "nav": {
+    "work": "Covers",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "hero": {
+    "eyebrow": "Book-cover designer & typographer",
+    "tagline": "Over 75 book covers for Czech fiction and non-fiction.",
+    "cta": "View the covers"
+  },
+  "work": {
+    "heading": "Selected covers",
+    "subheading": "A selection of book covers. Previews coming soon — titles for now.",
+    "all": "See all ~75 covers on Databáze knih"
+  },
+  "about": {
+    "heading": "About",
+    "body": "Kateřina Urbanová designs book covers for leading Czech publishers — from fiction to non-fiction. She works across typography, typesetting and the overall visual identity of a book. (This bio is a placeholder and will be updated.)"
+  },
+  "services": {
+    "heading": "What I do",
+    "covers": {
+      "title": "Book-cover design",
+      "body": "Concept, typography and final cover artwork — from fiction to non-fiction."
+    },
+    "typography": {
+      "title": "Typography & typesetting",
+      "body": "Working with type, composition and detail throughout the book."
+    },
+    "editorial": {
+      "title": "Editorial & print",
+      "body": "Visual concepts for printed matter and supporting materials."
+    }
+  },
+  "contact": {
+    "heading": "Get in touch",
+    "body": "Have a manuscript looking for its face? Drop me a line."
+  },
+  "footer": {
+    "rights": "All rights reserved."
+  }
+}
