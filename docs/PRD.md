@@ -55,7 +55,7 @@
 - Žádné reálné náhledy obálek (jsou to díla nakladatelství — viz `ASSETS.md`).
 
 ## 8. Roadmap (další kroky)
-- CSS animace a progresivní odkrývání obsahu.
+- CSS animace a progresivní odkrývání obsahu — **hotovo** (viz `DESIGN.md` §6).
 - Doladění vizuálního jazyka (paleta, písma).
 - Reálný obsah: bio, kontakt, náhledy obálek (s ověřenými právy k užití).
 - Zapnutí dark mode.

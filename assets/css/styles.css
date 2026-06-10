@@ -33,3 +33,93 @@ html { scroll-behavior: smooth; }
   color: rgb(var(--accent));
   font-weight: 600;
 }
+
+/* ===========================================================================
+   Motion layer — GSAP + ScrollTrigger + Lenis (see assets/js/motion.js).
+   Initial-hidden states are gated by `html.js:not(.motion-ready)` so the page
+   is fully visible if JS is disabled or fails to load (fails open). Once
+   motion.js takes control it adds `.motion-ready`, then GSAP drives reveals.
+   =========================================================================== */
+
+/* Pre-reveal hidden states — only while JS is present but motion not yet wired. */
+.js:not(.motion-ready) header,
+.js:not(.motion-ready) [data-anim],
+.js:not(.motion-ready) [data-anim-stagger] > *,
+.js:not(.motion-ready) .hero-eyebrow,
+.js:not(.motion-ready) .hero-tagline,
+.js:not(.motion-ready) .hero-cta,
+.js:not(.motion-ready) .wordmark { opacity: 0; }
+
+/* Hero wordmark — split into lines/chars by motion.js for a masked rise.
+   Variable Fraunces weight is animated via --wm-wght and settles at 900. */
+.wordmark { font-variation-settings: 'opsz' var(--wm-opsz, 144), 'wght' var(--wm-wght, 900); }
+.wordmark-line { display: block; overflow: hidden; padding-bottom: 0.08em; }
+.wordmark-char { display: inline-block; will-change: transform; }
+
+/* Header lifts subtly once the page is scrolled (class toggled by motion.js). */
+header { transition: box-shadow .3s ease; }
+header.scrolled { box-shadow: 0 12px 30px -22px rgba(0, 0, 0, .55); }
+
+/* Cover cards — 3D tilt toward the cursor + lift; shadow deepens on hover. */
+.cover-card { will-change: transform; backface-visibility: hidden; transition: box-shadow .4s ease; }
+.cover-card.is-hovered { box-shadow: 0 28px 55px -18px rgba(0, 0, 0, .55); }
+
+/* Kinetic title marquee. motion.js clones .marquee-group to loop seamlessly. */
+.marquee { overflow: hidden; }
+.marquee-track { display: flex; flex-wrap: nowrap; width: max-content; will-change: transform; }
+.marquee-group { display: flex; flex-wrap: nowrap; flex: none; }
+.marquee-item {
+  white-space: nowrap;
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1;
+  padding: 0 2rem;
+  display: inline-flex;
+  align-items: center;
+}
+.marquee-item::after {
+  content: '·';
+  margin-left: 2rem;
+  color: rgb(var(--accent));
+}
+.marquee--outline .marquee-item {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgb(var(--ink));
+}
+.marquee--outline .marquee-item::after { color: rgb(var(--accent)); -webkit-text-stroke: 0; }
+
+/* Scroll-progress bar — width (scaleX) driven by motion.js. */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 50;
+  background: rgb(var(--accent));
+  transform: scaleX(0); transform-origin: 0 50%;
+}
+
+/* Link underline-draw — pure CSS, works in both motion branches. */
+.link-underline { position: relative; }
+.link-underline::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px;
+  background: currentColor; transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .35s ease;
+}
+.link-underline:hover::after,
+.link-underline:focus-visible::after { transform: scaleX(1); }
+
+/* Lenis smooth-scroll plumbing (no Lenis stylesheet loaded; these are the essentials). */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Reduced motion — everything instantly visible, no transitions, no marquee scroll.
+   Covers the window between first paint and motion.js running, too. */
+@media (prefers-reduced-motion: reduce) {
+  .js header,
+  .js [data-anim],
+  .js [data-anim-stagger] > *,
+  .js .hero-eyebrow,
+  .js .hero-tagline,
+  .js .hero-cta,
+  .js .wordmark { opacity: 1 !important; transform: none !important; }
+  .link-underline::after,
+  .cover-card { transition: none; }
+}

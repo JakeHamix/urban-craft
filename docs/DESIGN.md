@@ -35,9 +35,29 @@ v Tailwindu). **Hodnoty jsou výchozí a budeme je ladit.**
 - Persistování přes `localStorage`, respekt k `prefers-color-scheme`.
 - **Zatím neimplementováno** — neexistuje přepínač ani druhá paleta.
 
-## 6. Pohyb / animace (placeholder)
-- Plánované CSS animace a progresivní odkrývání obsahu — samostatný follow-up úkol.
-- Vždy respektovat `prefers-reduced-motion`.
+## 6. Pohyb / animace
+Web je rozpohybovaný — „bold, ale s klidem". Implementace v `assets/js/motion.js`.
+
+- **Knihovny (vše přes CDN, bez build kroku):** GSAP 3 + ScrollTrigger (vstupy a scroll),
+  Lenis (plynulý scroll).
+- **Princip:**
+  - *Hero* má vstupní animaci při načtení: odkrytí nadpisku, jméno v `<h1>` se skládá po
+    písmenech (maska) s jemnou animací váhy variabilního písma Fraunces (`wght` 360→900),
+    poté tagline a CTA.
+  - *Progresivní odkrývání* — každá sekce se při scrollu objeví (fade + posun), mřížky
+    (obálky, „Co dělám") se odkrývají postupně (stagger).
+  - *Obálky* na hoveru reagují náklonem ke kurzoru (3D tilt), nadzvednutím a hlubším stínem.
+  - *Kinetický pruh* s názvy knih (marquee) — dvě řady, opačné směry; názvy se nepřekládají.
+  - *Mikrointerakce* — podtržení odkazů (`.link-underline`, čistě CSS), magnetické CTA,
+    tenký ukazatel scrollu v akcentové barvě.
+- **`prefers-reduced-motion`:** řízeno přes `gsap.matchMedia()`. Při „reduce" je vše ihned
+  viditelné, žádný marquee, žádný Lenis, nativní scroll.
+- **Výkon:** animují se jen `opacity` a `transform`.
+- **Bezpečnost vůči i18n:** texty řízené i18next (`[data-i18n]`) se NIKDY nedělí na znaky/slova
+  (přepsalo by je `textContent` při přepnutí na `/en/`) — animují se jako celé prvky. Dělení na
+  znaky jen u jména v `<h1>.wordmark`, které se nepřekládá.
+- **Fail-safe:** počáteční skryté stavy jsou v `assets/css/styles.css` podmíněné třídou
+  `html.js:not(.motion-ready)`. Když JS selže nebo chybí, web zůstane plně viditelný.
 
 ## 7. Responzivita
 - Mobile-first. Hlavní zlomy ~768 px (tablet) a ~1024 px (desktop).
