@@ -41,7 +41,14 @@ the relevant docs before making changes.
 9. **Test visually.** After changes, verify at mobile (~375px), tablet (~768px), and
    desktop (~1024px+). To preview English locally, copy `cs/index.html` to
    `en/index.html` and open `/en/`.
+10. **Motion.** Animations live in `assets/js/motion.js` (GSAP + ScrollTrigger + Lenis,
+    all via CDN). Everything is gated through `gsap.matchMedia()` and must stay usable with
+    `prefers-reduced-motion: reduce`. **Never char/word-split a `data-i18n` node** — i18next
+    swaps its `textContent` on `/en/` and would wipe the spans; animate whole-line elements
+    instead. Char-splitting is only safe on the non-i18n `<h1>.wordmark`. Initial-hidden
+    states in `styles.css` are gated by `html.js:not(.motion-ready)` so the site stays fully
+    visible if JS fails. See `docs/DESIGN.md` §6.
 
 ## Out of scope (planned follow-ups)
-Heavy CSS animations & progressive disclosure, the final design language (palette/fonts),
-real bio / contact / cover images, and the actual dark-mode toggle.
+The final design language (palette/fonts), real bio / contact / cover images, and the actual
+dark-mode toggle. _(Animations & progressive disclosure: shipped — see `docs/DESIGN.md` §6.)_
