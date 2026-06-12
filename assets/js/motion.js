@@ -22,6 +22,10 @@
   if (!window.gsap) { root.classList.remove('js'); return; }
   gsap.registerPlugin(ScrollTrigger);
 
+  // Shared motion vocabulary — keeps new scroll effects feeling like the book.
+  // `scrub` is the slight scroll catch-up lag that reads as calm momentum.
+  var MV = { scrub: 0.6 };
+
   // Things that need manual teardown if reduced-motion is toggled at runtime
   // (GSAP tweens/ScrollTriggers created inside a matchMedia branch are reverted
   // automatically; Lenis and DOM event listeners are not).
@@ -39,6 +43,7 @@
   function setupLenis() {
     if (!window.Lenis) return;
     lenis = new Lenis({ duration: 1.1, smoothWheel: true, touchMultiplier: 1.6 });
+    window.lenis = lenis; // handle for in-page anchor scroll + debugging/automation
     lenis.on('scroll', ScrollTrigger.update);
     tickerCb = function (time) { lenis.raf(time * 1000); };
     gsap.ticker.add(tickerCb);
@@ -65,7 +70,7 @@
 
   function teardownLenis() {
     if (tickerCb) { gsap.ticker.remove(tickerCb); tickerCb = null; }
-    if (lenis) { lenis.destroy(); lenis = null; }
+    if (lenis) { lenis.destroy(); lenis = null; window.lenis = null; }
   }
 
   // --- Header: slide in on load, lift on scroll ----------------------------
@@ -178,6 +183,142 @@
     });
   }
 
+  // --- Covers as an open BOOK: pinned, scrubbed 3D page-turn (≥1024px) ------
+  // Two double-sided leaves + two static base pages tile all six covers into
+  // three spreads. Each leaf turns rotationY 0 -> -180 around the spine; turned
+  // pages stack onto the left. Only transform/opacity animate. The one subtle
+  // bit is z-index: a leaf belongs to the RIGHT stack until it crosses ~90°,
+  // then to the LEFT stack — we swap its z bucket at the crossover (a discrete
+  // swap, not a tween) so nothing z-fights mid-turn.
+  function buildBook() {
+    var stage = document.querySelector('.book-stage');
+    if (!stage) return function () {};
+    var pin = stage.querySelector('.book-pin');
+    var leaves = gsap.utils.toArray('.leaf', stage)
+      .sort(function (a, b) { return (+a.dataset.leaf) - (+b.dataset.leaf); }); // turn order leaf1 -> leaf2
+    var n = leaves.length;
+    if (!pin || !n) return function () {};
+
+    stage.hidden = false;
+    root.classList.add('book-active');
+    leaves.forEach(function (leaf) { gsap.set(leaf, { rotationY: 0 }); });
+
+    // Re-order the stack from the turn progress. pre-fold: earlier leaves on top
+    // of the right stack; post-fold: later-turned leaves on top of the left pile.
+    function setZ(progress) {
+      for (var i = 0; i < n; i++) {
+        var local = gsap.utils.clamp(0, 1, progress * n - i);
+        var z = local >= 0.52 ? (100 + i) : (200 - i); // pre bucket always above post bucket & base pages (z:1)
+        var leaf = leaves[i];
+        if (leaf._z !== z) { leaf.style.zIndex = z; leaf._z = z; }
+      }
+    }
+    setZ(0);
+
+    var tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: pin, start: 'top 4%', end: '+=' + (n * 100) + '%',
+        pin: true, pinSpacing: true, scrub: MV.scrub, anticipatePin: 1,
+        invalidateOnRefresh: true, id: 'coversBook',
+        onUpdate: function (self) { setZ(self.progress); },
+        onRefresh: function (self) { setZ(self.progress); }
+      }
+    });
+    leaves.forEach(function (leaf, i) { tl.to(leaf, { rotationY: -180, duration: 1 }, i); });
+
+    return function teardown() {
+      if (tl.scrollTrigger) tl.scrollTrigger.kill();
+      tl.kill();
+      root.classList.remove('book-active');
+      stage.hidden = true;
+      leaves.forEach(function (leaf) { gsap.set(leaf, { clearProps: 'all' }); leaf.style.zIndex = ''; leaf._z = null; });
+      ScrollTrigger.refresh();
+    };
+  }
+
+  // --- Hero: subtle scroll-OUT parallax (load intro stays heroIntro) -------
+  // No pin — pinning the top kills the first impression. As the hero leaves, it
+  // drifts up and fades, the wordmark a touch faster (depth). Animates the
+  // section + the wordmark CONTAINER only (never the split chars) — i18n-safe.
+  function heroScrollOut() {
+    var hero = document.querySelector('main > section');
+    if (!hero) return;
+    gsap.to(hero, {
+      yPercent: -8, opacity: 0.4, ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: MV.scrub }
+    });
+    var wm = hero.querySelector('.wordmark');
+    if (wm) gsap.to(wm, {
+      yPercent: -26, ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: MV.scrub }
+    });
+  }
+
+  // --- About: scrubbed portrait clip-wipe + gentle counter-parallax --------
+  // The portrait (decorative, non-i18n) "develops" bottom-up; the text column
+  // drifts slightly faster. Only the portrait div and the text WRAPPER div are
+  // transformed — the [data-i18n] heading/body are never split. Not pinned.
+  function aboutScene() {
+    var section = document.querySelector('#o-mne');
+    if (!section) return;
+    var portrait = section.querySelector('.about-portrait');
+    var textCol = section.querySelector('.grid > div:last-child');
+    if (portrait) {
+      gsap.fromTo(portrait,
+        { clipPath: 'inset(100% 0 0 0)', scale: 1.06 },
+        { clipPath: 'inset(0% 0 0 0)', scale: 1, ease: 'none',
+          scrollTrigger: { trigger: section, start: 'top 80%', end: 'top 35%', scrub: MV.scrub } });
+    }
+    if (textCol) {
+      gsap.fromTo(textCol, { yPercent: 5 }, { yPercent: -5, ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: MV.scrub } });
+    }
+  }
+
+  // --- "Co dělám" as pinned 01/02/03 chapters: scrubbed cross-fade ---------
+  // Same pin/scrub recipe as buildBook, but a calmer echo (opacity + small lift,
+  // no 3D). Additive: .services-stage stays hidden until this runs; the grid is
+  // the fallback. Returns a teardown that clears the DOM flags (like buildBook).
+  function buildServices() {
+    var stage = document.querySelector('.services-stage');
+    if (!stage) return function () {};
+    var pin = stage.querySelector('.services-pin');
+    var scenes = gsap.utils.toArray('.service-scene', stage);
+    var n = scenes.length;
+    if (!pin || !n) return function () {};
+
+    stage.hidden = false;
+    root.classList.add('services-active');
+    gsap.set(scenes, { opacity: 0, yPercent: 8 });
+    gsap.set(scenes[0], { opacity: 1, yPercent: 0 });
+
+    var tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: pin, start: 'top 4%', end: '+=' + (n * 70) + '%',
+        pin: true, pinSpacing: true, scrub: MV.scrub, anticipatePin: 1,
+        invalidateOnRefresh: true, id: 'servicesStage'
+      }
+    });
+    var fade = 0.5, hold = 0.6;
+    scenes.forEach(function (scene, i) {
+      if (i === 0) { tl.to(scene, { opacity: 1, duration: hold }); return; } // hold first scene
+      tl.to(scenes[i - 1], { opacity: 0, yPercent: -8, duration: fade });    // outgoing lifts + fades
+      tl.to(scene, { opacity: 1, yPercent: 0, duration: fade }, '<');         // incoming rises in
+      tl.to(scene, { opacity: 1, duration: hold });                          // hold on it
+    });
+
+    return function teardown() {
+      if (tl.scrollTrigger) tl.scrollTrigger.kill();
+      tl.kill();
+      root.classList.remove('services-active');
+      stage.hidden = true;
+      gsap.set(scenes, { clearProps: 'all' });
+      ScrollTrigger.refresh();
+    };
+  }
+
   // --- Kinetic title marquee: seamless loop --------------------------------
   function buildOneMarquee(marquee) {
     var track = marquee.querySelector('.marquee-track');
@@ -258,7 +399,22 @@
       scrollProgress();
       microInteractions();
       ScrollTrigger.refresh();
+      // Pin/leaf measurements depend on layout settling once webfonts load.
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
       return cleanup;
+    });
+
+    // Heavy scroll-narrative pieces — wide screens + full motion only; grids/static
+    // fallbacks carry mobile/reduced/no-JS. GSAP auto-reverts tweens/triggers created
+    // here when the query stops matching (resize < 1024px or a runtime reduce toggle);
+    // buildBook/buildServices also clear their own DOM flags via the returned teardown.
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', function () {
+      var teardownBook = buildBook();
+      var teardownServices = buildServices();
+      heroScrollOut();
+      aboutScene();
+      ScrollTrigger.refresh();
+      return function () { teardownServices(); teardownBook(); };
     });
 
     mm.add('(prefers-reduced-motion: reduce)', function () {

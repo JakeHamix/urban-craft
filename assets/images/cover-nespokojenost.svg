@@ -1,0 +1,9 @@
+<!-- MOCK placeholder cover — not the real artwork; replace with rights-cleared cover image (see docs/ASSETS.md) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" role="img" aria-label="Nespokojenost — Beatriz Serrano">
+  <rect width="600" height="900" fill="#b08968"/>
+  <rect x="40" y="40" width="520" height="820" fill="none" stroke="#1a1410" stroke-opacity="0.3" stroke-width="2"/>
+  <text x="300" y="168" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" letter-spacing="5" fill="#1a1410" fill-opacity="0.8">BEATRIZ SERRANO</text>
+  <line x1="255" y1="208" x2="345" y2="208" stroke="#1a1410" stroke-width="3"/>
+  <text x="300" y="500" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="68" fill="#1a1410">Nespokojenost</text>
+  <text x="300" y="824" text-anchor="middle" font-family="Georgia, serif" font-size="24" letter-spacing="4" fill="#1a1410" fill-opacity="0.65">2026</text>
+</svg>

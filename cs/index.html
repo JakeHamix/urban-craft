@@ -109,40 +109,54 @@
     <section id="obalky" class="bg-ink text-bg py-20 sm:py-28">
       <div class="mx-auto max-w-6xl px-5 sm:px-8">
         <h2 class="font-display text-4xl sm:text-6xl font-bold tracking-tight" data-anim data-i18n="work.heading">Vybrané obálky</h2>
-        <p class="mt-4 max-w-xl text-bg/60" data-anim data-i18n="work.subheading">Výběr z knižních obálek. Náhledy doplníme — zatím ukázka názvů.</p>
+        <p class="mt-4 max-w-xl text-bg/60" data-anim data-i18n="work.subheading">Výběr z knižních obálek.</p>
 
-        <!-- TODO: replace these faux-cover placeholders with real cover images (see docs/ASSETS.md) -->
-        <div class="mt-12 grid grid-cols-2 md:grid-cols-3 gap-5 sm:gap-7" data-anim-stagger>
-          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#d4452b;color:#f6f2ea">
-            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Ocean Vuong</span>
-            <span class="font-display text-2xl sm:text-3xl leading-tight">Císař radosti</span>
-            <span class="font-body text-xs opacity-70">2026</span>
+        <!-- (A) Fallback / mobile / reduced-motion / no-JS grid. Source of truth for a11y.
+             Hidden only when the book takes over (html.book-active, set by motion.js).
+             TODO: cover images are MOCK placeholders — swap for rights-cleared art (docs/ASSETS.md). -->
+        <div class="covers-grid mt-12 grid grid-cols-2 md:grid-cols-3 gap-5 sm:gap-7" data-anim-stagger>
+          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl overflow-hidden">
+            <img src="../assets/images/cover-cisar-radosti.svg" alt="Císař radosti — Ocean Vuong" class="w-full h-full object-cover" loading="lazy" width="600" height="900">
           </article>
-          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#2f4858;color:#f6f2ea">
-            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Barbara Kingsolver</span>
-            <span class="font-display text-2xl sm:text-3xl leading-tight">Demon Copperhead</span>
-            <span class="font-body text-xs opacity-70">2026</span>
+          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl overflow-hidden">
+            <img src="../assets/images/cover-demon-copperhead.svg" alt="Demon Copperhead — Barbara Kingsolver" class="w-full h-full object-cover" loading="lazy" width="600" height="900">
           </article>
-          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#3a5a40;color:#f6f2ea">
-            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Mika Waltari</span>
-            <span class="font-display text-2xl sm:text-3xl leading-tight">Čtyři západy slunce</span>
-            <span class="font-body text-xs opacity-70">2025</span>
+          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl overflow-hidden">
+            <img src="../assets/images/cover-ctyri-zapady-slunce.svg" alt="Čtyři západy slunce — Mika Waltari" class="w-full h-full object-cover" loading="lazy" width="600" height="900">
           </article>
-          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#6b4e3d;color:#f6f2ea">
-            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Jiří Březina</span>
-            <span class="font-display text-2xl sm:text-3xl leading-tight">V kopřivách</span>
-            <span class="font-body text-xs opacity-70">2025</span>
+          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl overflow-hidden">
+            <img src="../assets/images/cover-v-koprivach.svg" alt="V kopřivách — Jiří Březina" class="w-full h-full object-cover" loading="lazy" width="600" height="900">
           </article>
-          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#b08968;color:#1a1410">
-            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-70">Beatriz Serrano</span>
-            <span class="font-display text-2xl sm:text-3xl leading-tight">Nespokojenost</span>
-            <span class="font-body text-xs opacity-60">2026</span>
+          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl overflow-hidden">
+            <img src="../assets/images/cover-nespokojenost.svg" alt="Nespokojenost — Beatriz Serrano" class="w-full h-full object-cover" loading="lazy" width="600" height="900">
           </article>
-          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl p-5 flex flex-col justify-between" style="background:#1f2933;color:#f6f2ea">
-            <span class="font-body text-[0.7rem] uppercase tracking-widest opacity-80">Alena Binterová</span>
-            <span class="font-display text-2xl sm:text-3xl leading-tight">Za tichem: Česká Kanada</span>
-            <span class="font-body text-xs opacity-70">2026</span>
+          <article class="cover-card aspect-[2/3] rounded-sm shadow-xl overflow-hidden">
+            <img src="../assets/images/cover-za-tichem.svg" alt="Za tichem: Česká Kanada — Alena Binterová" class="w-full h-full object-cover" loading="lazy" width="600" height="900">
           </article>
+        </div>
+
+        <!-- (B) Big book — open two-page spread; pages turn on scroll (≥1024px + motion).
+             aria-hidden + hidden: SR users always use the grid above; motion.js reveals it
+             (html.book-active) and drives the pinned, scrubbed page-turn. Covers map onto
+             leaf faces so 3 spreads tile all six titles (see docs/DESIGN.md §6). -->
+        <div class="book-stage" aria-hidden="true" hidden>
+          <div class="book-pin">
+            <div class="book">
+              <div class="book-spine"></div>
+              <!-- static base pages (deepest, z:1) -->
+              <img class="page page--left base" src="../assets/images/cover-cisar-radosti.svg" alt="">
+              <img class="page page--right base" src="../assets/images/cover-za-tichem.svg" alt="">
+              <!-- flipping leaves; turn order leaf1 then leaf2 -->
+              <div class="leaf" data-leaf="1">
+                <img class="leaf-face leaf-front" src="../assets/images/cover-demon-copperhead.svg" alt="">
+                <img class="leaf-face leaf-back" src="../assets/images/cover-ctyri-zapady-slunce.svg" alt="">
+              </div>
+              <div class="leaf" data-leaf="2">
+                <img class="leaf-face leaf-front" src="../assets/images/cover-v-koprivach.svg" alt="">
+                <img class="leaf-face leaf-back" src="../assets/images/cover-nespokojenost.svg" alt="">
+              </div>
+            </div>
+          </div>
         </div>
 
         <a href="https://www.databazeknih.cz/autori-obalek/katerina-urbanova-46494" target="_blank" rel="noopener" data-anim
@@ -157,7 +171,9 @@
     <section id="o-mne" class="mx-auto max-w-6xl px-5 sm:px-8 py-20 sm:py-28">
       <div class="grid md:grid-cols-[2fr_3fr] gap-10 sm:gap-16 items-start">
         <!-- TODO: replace with a real portrait (see docs/ASSETS.md) -->
-        <div class="aspect-[4/5] rounded-sm bg-accent/15 border border-ink/10 flex items-center justify-center" data-anim="scale">
+        <!-- .about-portrait: scrubbed clip-wipe reveal on desktop+motion (motion.js); on mobile /
+             reduced-motion / no-JS it just shows (no data-anim, so no double-animation). -->
+        <div class="about-portrait aspect-[4/5] rounded-sm bg-accent/15 border border-ink/10 flex items-center justify-center">
           <span class="font-display text-7xl sm:text-8xl text-accent/40 select-none">KU</span>
         </div>
         <div>
@@ -172,7 +188,7 @@
     <section class="border-y border-ink/10 bg-bg py-20 sm:py-28">
       <div class="mx-auto max-w-6xl px-5 sm:px-8">
         <h2 class="font-display text-4xl sm:text-6xl font-bold tracking-tight" data-anim data-i18n="services.heading">Co dělám</h2>
-        <div class="mt-12 grid sm:grid-cols-3 gap-10" data-anim-stagger>
+        <div class="services-grid mt-12 grid sm:grid-cols-3 gap-10" data-anim-stagger>
           <div>
             <i data-lucide="book-open" class="w-8 h-8 text-accent"></i>
             <h3 class="mt-4 font-display text-2xl font-semibold" data-i18n="services.covers.title">Návrh knižních obálek</h3>
@@ -187,6 +203,39 @@
             <i data-lucide="newspaper" class="w-8 h-8 text-accent"></i>
             <h3 class="mt-4 font-display text-2xl font-semibold" data-i18n="services.editorial.title">Editorial &amp; print</h3>
             <p class="mt-2 text-muted" data-i18n="services.editorial.body">Vizuální koncept tiskovin a doprovodných materiálů.</p>
+          </div>
+        </div>
+
+        <!-- Co dělám as scroll "chapters" — pinned 01/02/03 sequence (≥1024px + motion).
+             aria-hidden: SR users use the grid above; motion.js reveals it (html.services-active)
+             and scrubs the cross-fade. Scenes reuse the grid's data-i18n keys (i18n.js updates
+             every match, so /en/ translates both grid and stage). -->
+        <div class="services-stage" aria-hidden="true" hidden>
+          <div class="services-pin">
+            <div class="service-scene" data-scene="0">
+              <span class="service-num" aria-hidden="true">01</span>
+              <div class="service-copy">
+                <i data-lucide="book-open" class="w-9 h-9 text-accent"></i>
+                <h3 class="service-title font-display font-bold tracking-tight" data-i18n="services.covers.title">Návrh knižních obálek</h3>
+                <p class="service-body text-muted" data-i18n="services.covers.body">Koncept, typografie a finální podoba obálky — od beletrie po literaturu faktu.</p>
+              </div>
+            </div>
+            <div class="service-scene" data-scene="1">
+              <span class="service-num" aria-hidden="true">02</span>
+              <div class="service-copy">
+                <i data-lucide="type" class="w-9 h-9 text-accent"></i>
+                <h3 class="service-title font-display font-bold tracking-tight" data-i18n="services.typography.title">Typografie &amp; sazba</h3>
+                <p class="service-body text-muted" data-i18n="services.typography.body">Práce s písmem, kompozicí a detailem napříč celou knihou.</p>
+              </div>
+            </div>
+            <div class="service-scene" data-scene="2">
+              <span class="service-num" aria-hidden="true">03</span>
+              <div class="service-copy">
+                <i data-lucide="newspaper" class="w-9 h-9 text-accent"></i>
+                <h3 class="service-title font-display font-bold tracking-tight" data-i18n="services.editorial.title">Editorial &amp; print</h3>
+                <p class="service-body text-muted" data-i18n="services.editorial.body">Vizuální koncept tiskovin a doprovodných materiálů.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
