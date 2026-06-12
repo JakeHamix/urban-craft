@@ -126,38 +126,74 @@ img.page { display: block; object-fit: cover; z-index: 1; }
 }
 
 /* ===========================================================================
-   "Co dělám" as scroll chapters — pinned 01/02/03 sequence (desktop + motion).
+   "Co dělám" as scroll chapters — pinned sequence (desktop + motion).
    Mirrors the book: additive .services-stage hidden by default; motion.js adds
-   html.services-active to swap the grid for the stage and scrubs the cross-fade.
+   html.services-active to swap the grid for the stage. Each skill is presented
+   large in .services-feature, then shrinks away as its compact entry docks into
+   the persistent .services-overview index on the left (which fills 01→02→03).
    =========================================================================== */
 .services-stage { display: none; }
 html.services-active .services-stage { display: block; }
 html.services-active .services-grid  { display: none; }
 
-.services-pin { min-height: 100vh; display: grid; place-items: center; }
+.services-pin {                          /* two columns: the growing index | the featured skill */
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(9rem, 16rem) 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
 
-.service-scene {                         /* scenes stacked in one cell; motion.js cross-fades them */
-  grid-area: 1 / 1; width: 100%; max-width: 72rem;
-  display: flex; align-items: center; gap: clamp(1.5rem, 4vw, 4rem);
+/* The persistent overview — a numbered index that accumulates as you scroll. */
+.services-overview {
+  list-style: none; margin: 0; padding: 0 0 0 clamp(0.75rem, 1.5vw, 1.25rem);
+  display: flex; flex-direction: column; gap: clamp(1rem, 2.2vw, 1.9rem);
+  border-left: 2px solid rgb(var(--ink) / 0.14);
+}
+.svc-item { display: flex; flex-direction: column; gap: 0.1rem; will-change: transform, opacity; }
+.svc-item-num {
+  font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: 0.06em;
+  font-size: clamp(0.8rem, 1vw, 0.95rem); color: rgb(var(--accent));
+}
+.svc-item-title {
+  font-family: 'Fraunces', serif; line-height: 1.15;
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+}
+
+/* The feature — big scenes stacked in one cell; motion.js swaps + docks them. */
+.services-feature { position: relative; display: grid; align-items: center; }
+.service-scene {
+  grid-area: 1 / 1; width: 100%;
+  display: flex; align-items: center; gap: clamp(1.25rem, 3vw, 3rem);
+  transform-origin: 0% 50%;              /* shrink toward the index on the left */
   will-change: transform, opacity;
 }
 .service-num {
   flex: none; font-family: 'Fraunces', serif; font-weight: 600; line-height: 0.8;
-  font-size: clamp(5rem, 15vw, 13rem); color: rgb(var(--accent) / 0.16);
+  font-size: clamp(4rem, 9vw, 9rem); color: rgb(var(--accent) / 0.16);
 }
-.service-copy { max-width: 34rem; }
-.service-title { margin-top: 1rem; font-size: clamp(1.75rem, 4vw, 3.5rem); line-height: 1.05; }
-.service-body  { margin-top: 1rem; font-size: clamp(1.05rem, 1.6vw, 1.375rem); line-height: 1.6; }
+.service-copy { max-width: 30rem; }
+.service-title { margin-top: 1rem; font-size: clamp(1.6rem, 3.4vw, 3rem); line-height: 1.05; }
+.service-body  { margin-top: 1rem; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.6; }
 
 /* About portrait — scrubbed clip-wipe reveal (decorative node, safe to clip). */
 .js:not(.motion-ready) .about-portrait { opacity: 0; }
 .about-portrait { will-change: transform, clip-path; }
 
-/* Reduced motion / fail-open: never show the stage; force the grid + reveal the portrait. */
+/* About text — kinetic per-letter reveal on desktop+motion (motion.js splits the
+   [data-i18n] lines into .kword > .kchar AFTER i18n applies, so the swap is safe).
+   Hidden until motion.js takes over; on mobile / no-JS they just show as plain text. */
+.js:not(.motion-ready) .about-line { opacity: 0; }
+.kword { display: inline-block; white-space: nowrap; }
+.kchar { display: inline-block; }       /* GSAP composites these during the reveal */
+
+/* Reduced motion / fail-open: never show the stage; force the grid + reveal the
+   portrait and the about text (no clip, no transforms). */
 @media (prefers-reduced-motion: reduce) {
   html.services-active .services-stage { display: none; }
   html.services-active .services-grid  { display: grid; }
   .js .about-portrait { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .js .about-line { opacity: 1 !important; transform: none !important; }
 }
 
 /* Kinetic title marquee. motion.js clones .marquee-group to loop seamlessly. */

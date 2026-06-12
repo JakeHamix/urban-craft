@@ -176,10 +176,14 @@
         <div class="about-portrait aspect-[4/5] rounded-sm bg-accent/15 border border-ink/10 flex items-center justify-center">
           <span class="font-display text-7xl sm:text-8xl text-accent/40 select-none">KU</span>
         </div>
+        <!-- .about-line: on desktop+motion these split into per-letter spans (after i18n
+             applies — see motion.js aboutScene) for a kinetic scroll reveal. data-anim is
+             intentionally dropped so revealOnScroll doesn't double-animate; on mobile /
+             reduced-motion / no-JS they just show as plain text. -->
         <div>
-          <h2 class="font-display text-4xl sm:text-6xl font-bold tracking-tight" data-anim data-i18n="about.heading">O mně</h2>
+          <h2 class="about-line font-display text-4xl sm:text-6xl font-bold tracking-tight" data-i18n="about.heading">O mně</h2>
           <!-- TODO: replace placeholder bio with Kateřina's real text -->
-          <p class="mt-6 text-lg sm:text-xl leading-relaxed text-muted" data-anim data-i18n="about.body">Kateřina Urbanová navrhuje knižní obálky pro přední česká nakladatelství — od beletrie po literaturu faktu. Věnuje se typografii, sazbě a celkové vizuální podobě knihy. (Tento medailonek je zatím provizorní a doplníme ho.)</p>
+          <p class="about-line mt-6 text-lg sm:text-xl leading-relaxed text-muted" data-i18n="about.body">Kateřina Urbanová navrhuje knižní obálky pro přední česká nakladatelství — od beletrie po literaturu faktu. Věnuje se typografii, sazbě a celkové vizuální podobě knihy. (Tento medailonek je zatím provizorní a doplníme ho.)</p>
         </div>
       </div>
     </section>
@@ -206,34 +210,53 @@
           </div>
         </div>
 
-        <!-- Co dělám as scroll "chapters" — pinned 01/02/03 sequence (≥1024px + motion).
-             aria-hidden: SR users use the grid above; motion.js reveals it (html.services-active)
-             and scrubs the cross-fade. Scenes reuse the grid's data-i18n keys (i18n.js updates
-             every match, so /en/ translates both grid and stage). -->
+        <!-- Co dělám as scroll "chapters" — pinned sequence (≥1024px + motion).
+             Each skill is presented large in .services-feature; as you scroll on it shrinks
+             away and is "docked" into the persistent .services-overview index on the left,
+             which fills in 01→02→03. aria-hidden: SR users use the grid above. motion.js
+             reveals this (html.services-active) and scrubs it. Both the overview items and
+             the feature scenes reuse the grid's data-i18n keys (i18n.js updates every match,
+             so /en/ translates all copies). -->
         <div class="services-stage" aria-hidden="true" hidden>
           <div class="services-pin">
-            <div class="service-scene" data-scene="0">
-              <span class="service-num" aria-hidden="true">01</span>
-              <div class="service-copy">
-                <i data-lucide="book-open" class="w-9 h-9 text-accent"></i>
-                <h3 class="service-title font-display font-bold tracking-tight" data-i18n="services.covers.title">Návrh knižních obálek</h3>
-                <p class="service-body text-muted" data-i18n="services.covers.body">Koncept, typografie a finální podoba obálky — od beletrie po literaturu faktu.</p>
+            <ol class="services-overview">
+              <li class="svc-item" data-item="0">
+                <span class="svc-item-num">01</span>
+                <span class="svc-item-title" data-i18n="services.covers.title">Návrh knižních obálek</span>
+              </li>
+              <li class="svc-item" data-item="1">
+                <span class="svc-item-num">02</span>
+                <span class="svc-item-title" data-i18n="services.typography.title">Typografie &amp; sazba</span>
+              </li>
+              <li class="svc-item" data-item="2">
+                <span class="svc-item-num">03</span>
+                <span class="svc-item-title" data-i18n="services.editorial.title">Editorial &amp; print</span>
+              </li>
+            </ol>
+            <div class="services-feature">
+              <div class="service-scene" data-scene="0">
+                <span class="service-num">01</span>
+                <div class="service-copy">
+                  <i data-lucide="book-open" class="w-9 h-9 text-accent"></i>
+                  <h3 class="service-title font-display font-bold tracking-tight" data-i18n="services.covers.title">Návrh knižních obálek</h3>
+                  <p class="service-body text-muted" data-i18n="services.covers.body">Koncept, typografie a finální podoba obálky — od beletrie po literaturu faktu.</p>
+                </div>
               </div>
-            </div>
-            <div class="service-scene" data-scene="1">
-              <span class="service-num" aria-hidden="true">02</span>
-              <div class="service-copy">
-                <i data-lucide="type" class="w-9 h-9 text-accent"></i>
-                <h3 class="service-title font-display font-bold tracking-tight" data-i18n="services.typography.title">Typografie &amp; sazba</h3>
-                <p class="service-body text-muted" data-i18n="services.typography.body">Práce s písmem, kompozicí a detailem napříč celou knihou.</p>
+              <div class="service-scene" data-scene="1">
+                <span class="service-num">02</span>
+                <div class="service-copy">
+                  <i data-lucide="type" class="w-9 h-9 text-accent"></i>
+                  <h3 class="service-title font-display font-bold tracking-tight" data-i18n="services.typography.title">Typografie &amp; sazba</h3>
+                  <p class="service-body text-muted" data-i18n="services.typography.body">Práce s písmem, kompozicí a detailem napříč celou knihou.</p>
+                </div>
               </div>
-            </div>
-            <div class="service-scene" data-scene="2">
-              <span class="service-num" aria-hidden="true">03</span>
-              <div class="service-copy">
-                <i data-lucide="newspaper" class="w-9 h-9 text-accent"></i>
-                <h3 class="service-title font-display font-bold tracking-tight" data-i18n="services.editorial.title">Editorial &amp; print</h3>
-                <p class="service-body text-muted" data-i18n="services.editorial.body">Vizuální koncept tiskovin a doprovodných materiálů.</p>
+              <div class="service-scene" data-scene="2">
+                <span class="service-num">03</span>
+                <div class="service-copy">
+                  <i data-lucide="newspaper" class="w-9 h-9 text-accent"></i>
+                  <h3 class="service-title font-display font-bold tracking-tight" data-i18n="services.editorial.title">Editorial &amp; print</h3>
+                  <p class="service-body text-muted" data-i18n="services.editorial.body">Vizuální koncept tiskovin a doprovodných materiálů.</p>
+                </div>
               </div>
             </div>
           </div>

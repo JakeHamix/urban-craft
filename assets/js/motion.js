@@ -5,10 +5,10 @@
    - Everything runs through gsap.matchMedia(): full motion under
      (prefers-reduced-motion: no-preference), instant/visible under (reduce).
    - i18n safety: i18n.js swaps el.textContent on [data-i18n] nodes for /en/.
-     So we NEVER split i18n-managed text into per-char spans (that would be
-     clobbered). Only the <h1>.wordmark is char-split — it is not translated.
-     All other text animates as whole elements (a textContent swap is harmless
-     to a transform/opacity tween on the element).
+     So we only char-split i18n-managed text AFTER translations apply (gated on
+     window.i18nReady — see aboutScene); the <h1>.wordmark is split freely since
+     it is not translated. Everything else animates as whole elements (a
+     textContent swap is harmless to a transform/opacity tween on the element).
    - Fails open: styles.css gates initial-hidden states behind
      `html.js:not(.motion-ready)`. If GSAP is missing we drop `.js` and bail, so
      the page stays fully visible.
@@ -25,6 +25,15 @@
   // Shared motion vocabulary — keeps new scroll effects feeling like the book.
   // `scrub` is the slight scroll catch-up lag that reads as calm momentum.
   var MV = { scrub: 0.6 };
+
+  // Resolves once i18n has applied translations (i18n.js sets window.i18nReady).
+  // We split the About text into per-letter spans only after this, so i18n's
+  // textContent swap on /en/ can't clobber them. Falls back to resolved if i18n
+  // didn't load (page still works, just no translation).
+  function whenI18nReady() {
+    return (window.i18nReady && typeof window.i18nReady.then === 'function')
+      ? window.i18nReady : Promise.resolve();
+  }
 
   // Things that need manual teardown if reduced-motion is toggled at runtime
   // (GSAP tweens/ScrollTriggers created inside a matchMedia branch are reverted
@@ -255,15 +264,60 @@
     });
   }
 
-  // --- About: scrubbed portrait clip-wipe + gentle counter-parallax --------
-  // The portrait (decorative, non-i18n) "develops" bottom-up; the text column
-  // drifts slightly faster. Only the portrait div and the text WRAPPER div are
-  // transformed — the [data-i18n] heading/body are never split. Not pinned.
+  // --- About: portrait clip-wipe + kinetic per-letter text reveal ----------
+  // Portrait (decorative) "develops" bottom-up; the text column drifts a touch
+  // faster (parallax). The headline + bio then "type themselves" as you scroll
+  // — each letter enters from a different direction/spin/scale (varied, playful
+  // typography). To stay i18n-safe we split into spans only AFTER translations
+  // apply (whenI18nReady), and the returned teardown un-splits + kills the tween.
+  var ARCHES = [                                  // per-letter entrance archetypes
+    { yPercent: -140, rotation: -16 },            // drop from above, tilted
+    { yPercent: 150, rotation: 12 },              // rise from below
+    { yPercent: -80, rotation: 34, scale: 0.4 },  // tumble in small
+    { scale: 0, rotation: -50 },                  // unfurl from nothing
+    { xPercent: -110, rotation: -8 },             // slide from the left
+    { xPercent: 120, rotation: 8 },               // slide from the right
+    { yPercent: 70, scale: 0.5 }                  // pop up, half size
+  ];
+  function archFor(i) { return ARCHES[(i * 3 + 2) % ARCHES.length]; } // coprime → varied
+  function archVal(prop, dflt) {
+    return function (i) {
+      var a = archFor(i), d = (dflt != null) ? dflt : 0;
+      return (a[prop] != null) ? a[prop] : d;
+    };
+  }
+
+  // Wrap each word in .kword (keeps line-wrapping at spaces) and each glyph in
+  // .kchar; returns the char spans + the original text (to restore on teardown).
+  function splitKinetic(el) {
+    var text = el.textContent;
+    el.textContent = '';
+    var chars = [];
+    text.split(/(\s+)/).forEach(function (token) {
+      if (!token) return;
+      if (/^\s+$/.test(token)) { el.appendChild(document.createTextNode(token)); return; }
+      var word = document.createElement('span');
+      word.className = 'kword';
+      for (var i = 0; i < token.length; i++) {
+        var c = document.createElement('span');
+        c.className = 'kchar';
+        c.textContent = token[i];
+        word.appendChild(c);
+        chars.push(c);
+      }
+      el.appendChild(word);
+    });
+    return { chars: chars, text: text };
+  }
+
   function aboutScene() {
     var section = document.querySelector('#o-mne');
-    if (!section) return;
+    if (!section) return function () {};
     var portrait = section.querySelector('.about-portrait');
     var textCol = section.querySelector('.grid > div:last-child');
+    var lines = gsap.utils.toArray('.about-line', section);
+
+    // Synchronous (matchMedia auto-reverts these).
     if (portrait) {
       gsap.fromTo(portrait,
         { clipPath: 'inset(100% 0 0 0)', scale: 1.06 },
@@ -274,39 +328,93 @@
       gsap.fromTo(textCol, { yPercent: 5 }, { yPercent: -5, ease: 'none',
         scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: MV.scrub } });
     }
+
+    // Hide the lines now (no flash) while we wait for i18n; build the split +
+    // reveal once translations are in. This part is async, so we tear it down by
+    // hand (matchMedia only auto-reverts what's created synchronously).
+    gsap.set(lines, { autoAlpha: 0 });
+    var killed = false, tl = null, splits = [];
+
+    whenI18nReady().then(function () {
+      if (killed || !lines.length) return;
+      var perLine = lines.map(function (line) {
+        var s = splitKinetic(line);
+        splits.push({ el: line, text: s.text });
+        return s.chars;
+      });
+      gsap.set(lines, { autoAlpha: 1 });          // parent visible; .from hides the glyphs
+
+      tl = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        scrollTrigger: { trigger: section, start: 'top 80%', end: 'top 28%',
+          scrub: MV.scrub, id: 'aboutText', invalidateOnRefresh: true }
+      });
+      perLine.forEach(function (chars, li) {        // heading writes on first, then the bio
+        if (!chars.length) return;
+        tl.from(chars, {
+          opacity: 0,
+          yPercent: archVal('yPercent'), xPercent: archVal('xPercent'),
+          rotation: archVal('rotation'), scale: archVal('scale', 1),
+          transformOrigin: '50% 50%', duration: 0.6,
+          stagger: { each: li === 0 ? 0.03 : 0.012, from: 'start' }
+        }, li === 0 ? 0 : '>-0.2');
+      });
+      ScrollTrigger.refresh();
+    });
+
+    return function teardown() {
+      killed = true;
+      if (tl) { if (tl.scrollTrigger) tl.scrollTrigger.kill(); tl.kill(); }
+      splits.forEach(function (s) { s.el.textContent = s.text; });
+      gsap.set(lines, { clearProps: 'all' });
+    };
   }
 
-  // --- "Co dělám" as pinned 01/02/03 chapters: scrubbed cross-fade ---------
-  // Same pin/scrub recipe as buildBook, but a calmer echo (opacity + small lift,
-  // no 3D). Additive: .services-stage stays hidden until this runs; the grid is
-  // the fallback. Returns a teardown that clears the DOM flags (like buildBook).
+  // --- "Co dělám" as pinned chapters: present big, then dock into an index ---
+  // Same pin/scrub recipe as buildBook. Each skill is featured large; as you
+  // scroll on, it shrinks toward the left and its compact entry lands in the
+  // .services-overview index, which fills 01→02→03 (the current entry is bright,
+  // past ones dim). Additive: .services-stage stays hidden until this runs; the
+  // grid is the fallback. Returns a teardown that clears the DOM flags.
   function buildServices() {
     var stage = document.querySelector('.services-stage');
     if (!stage) return function () {};
     var pin = stage.querySelector('.services-pin');
-    var scenes = gsap.utils.toArray('.service-scene', stage);
+    var scenes = gsap.utils.toArray('.service-scene', stage)
+      .sort(function (a, b) { return (+a.dataset.scene) - (+b.dataset.scene); });
+    var items = gsap.utils.toArray('.svc-item', stage)
+      .sort(function (a, b) { return (+a.dataset.item) - (+b.dataset.item); });
     var n = scenes.length;
     if (!pin || !n) return function () {};
 
     stage.hidden = false;
     root.classList.add('services-active');
-    gsap.set(scenes, { opacity: 0, yPercent: 8 });
+    gsap.set(scenes, { opacity: 0, yPercent: 8, scale: 1, x: 0 });
     gsap.set(scenes[0], { opacity: 1, yPercent: 0 });
+    gsap.set(items, { opacity: 0, x: -12 });       // index entries arrive as their skill is featured
+    gsap.set(items[0], { opacity: 1, x: 0 });
 
     var tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: pin, start: 'top 4%', end: '+=' + (n * 70) + '%',
+        trigger: pin, start: 'top 4%', end: '+=' + (n * 80) + '%',
         pin: true, pinSpacing: true, scrub: MV.scrub, anticipatePin: 1,
         invalidateOnRefresh: true, id: 'servicesStage'
       }
     });
-    var fade = 0.5, hold = 0.6;
+    var fade = 0.5, hold = 0.7;
     scenes.forEach(function (scene, i) {
-      if (i === 0) { tl.to(scene, { opacity: 1, duration: hold }); return; } // hold first scene
-      tl.to(scenes[i - 1], { opacity: 0, yPercent: -8, duration: fade });    // outgoing lifts + fades
-      tl.to(scene, { opacity: 1, yPercent: 0, duration: fade }, '<');         // incoming rises in
-      tl.to(scene, { opacity: 1, duration: hold });                          // hold on it
+      if (i === 0) { tl.to(scene, { opacity: 1, duration: hold }); return; }   // hold first
+      // Dock the outgoing skill: shrink hard toward the index on the left (origin
+      // is its left edge) and fade — so it's spatially clear of the centred
+      // incoming scene through the crossover, not a muddy same-spot dissolve.
+      tl.to(scenes[i - 1], { opacity: 0, scale: 0.5, x: -150, duration: fade });
+      tl.to(items[i - 1], { opacity: 0.45, duration: fade }, '<');             // demote its index entry
+      tl.fromTo(scene, { opacity: 0, yPercent: 14, scale: 1, x: 0 },
+        { opacity: 1, yPercent: 0, duration: fade }, '<0.15');                 // feature the next skill
+      tl.fromTo(items[i], { opacity: 0, x: -12 },
+        { opacity: 1, x: 0, duration: fade }, '<');                            // extend the index
+      tl.to(scene, { opacity: 1, duration: hold });                            // hold on it
     });
 
     return function teardown() {
@@ -315,6 +423,7 @@
       root.classList.remove('services-active');
       stage.hidden = true;
       gsap.set(scenes, { clearProps: 'all' });
+      gsap.set(items, { clearProps: 'all' });
       ScrollTrigger.refresh();
     };
   }
@@ -412,9 +521,9 @@
       var teardownBook = buildBook();
       var teardownServices = buildServices();
       heroScrollOut();
-      aboutScene();
+      var teardownAbout = aboutScene();
       ScrollTrigger.refresh();
-      return function () { teardownServices(); teardownBook(); };
+      return function () { teardownAbout(); teardownServices(); teardownBook(); };
     });
 
     mm.add('(prefers-reduced-motion: reduce)', function () {

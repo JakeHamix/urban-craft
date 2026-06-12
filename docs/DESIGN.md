@@ -69,12 +69,16 @@ Web je rozpohybovaný — „bold, ale s klidem". Implementace v `assets/js/moti
     „listovací" varianta — jedna obálka přes celou stránku, list se odklopí a zmizí.)*
   - *O mně* (≥ 1024 px, jen při pohybu): portrét se při scrollu „vyvolá" zdola nahoru
     (scrubbovaný `clip-path`), portrét a text se jemně míjejí (parallax). **Bez pinu** —
-    klidný předěl mezi dvěma připnutými sekcemi. Nadpis i text se animují jako celé prvky
-    (i18n-safe). Funkce `aboutScene()`.
-  - *„Co dělám" jako kapitoly* (≥ 1024 px, jen při pohybu): sekce se nakrátko **připne** a podle
-    scrollu se prolínají tři „kapitoly" 01/02/03 — každá služba dostane svůj okamžik; klidnější
-    ozvěna knihy (jen `opacity` + malý posun, žádné 3D). Mřížka karet zůstává jako záloha
-    (mobil / `reduce` / bez JS). Funkce `buildServices()`, přepíná `html.services-active`.
+    klidný předěl mezi dvěma připnutými sekcemi. Nadpis a medailonek se při scrollu „píší"
+    písmeno po písmenu — každý glyf přilétá jinak (shora, zdola, ze stran, s rotací nebo
+    z nuly) → typografická hravost. Kvůli i18n se text dělí na znaky teprve **po** aplikaci
+    překladů (čeká na `window.i18nReady`); teardown text zase složí zpět. Funkce `aboutScene()`.
+  - *„Co dělám" jako rostoucí rejstřík* (≥ 1024 px, jen při pohybu): sekce se **připne** a každá
+    dovednost se ukáže velká; jak scrollujeme dál, **zmenší se a „zaparkuje" do rejstříku** vlevo
+    (svislý seznam 01/02/03), který se postupně plní — aktuální položka svítí, odbavené tlumí.
+    Místo prostého nahrazení tak zůstává přehled zobrazených dovedností stále vidět a rozrůstá se
+    (jen `transform` + `opacity`, žádné 3D). Mřížka karet zůstává jako záloha (mobil / `reduce` /
+    bez JS). Funkce `buildServices()`, přepíná `html.services-active`.
   - *Tempo:* na stránce jsou jen **dva piny** (kniha, pak „Co dělám"), daleko od sebe, mezi nimi
     klidné nepřipnuté odkrývání (O mně), na konci uvolnění (Kontakt). Sdílený `scrub` (0,6) a
     Lenis drží plynulost, aby přechody nepůsobily jako „scroll-jacking".
@@ -88,9 +92,11 @@ Web je rozpohybovaný — „bold, ale s klidem". Implementace v `assets/js/moti
   (prefers-reduced-motion: no-preference)`, takže změna šířky nebo přepnutí „reduce" za běhu
   je plynule rozebere a vrátí mřížky/statický stav.
 - **Výkon:** animují se jen `opacity` a `transform`.
-- **Bezpečnost vůči i18n:** texty řízené i18next (`[data-i18n]`) se NIKDY nedělí na znaky/slova
-  (přepsalo by je `textContent` při přepnutí na `/en/`) — animují se jako celé prvky. Dělení na
-  znaky jen u jména v `<h1>.wordmark`, které se nepřekládá.
+- **Bezpečnost vůči i18n:** i18next přepisuje `textContent` u `[data-i18n]` na `/en/`. Texty
+  řízené i18n proto dělíme na znaky teprve **po** aplikaci překladů — `i18n.js` vystaví příslib
+  `window.i18nReady` a `aboutScene()` rozdělí medailonek až po jeho splnění (na `/en/` se tak
+  rozdělí už přeložený text). Při teardownu se text složí zpět (`textContent`). Jméno v
+  `<h1>.wordmark` se dělí bez čekání (nepřekládá se).
 - **Fail-safe:** počáteční skryté stavy jsou v `assets/css/styles.css` podmíněné třídou
   `html.js:not(.motion-ready)`. Když JS selže nebo chybí, web zůstane plně viditelný.
 
