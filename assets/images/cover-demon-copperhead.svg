@@ -1,0 +1,12 @@
+<!-- MOCK placeholder cover — not the real artwork; replace with rights-cleared cover image (see docs/ASSETS.md) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" role="img" aria-label="Demon Copperhead — Barbara Kingsolver">
+  <rect width="600" height="900" fill="#2f4858"/>
+  <rect x="40" y="40" width="520" height="820" fill="none" stroke="#f6f2ea" stroke-opacity="0.3" stroke-width="2"/>
+  <text x="300" y="168" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" letter-spacing="5" fill="#f6f2ea" fill-opacity="0.85">BARBARA KINGSOLVER</text>
+  <line x1="255" y1="208" x2="345" y2="208" stroke="#f6f2ea" stroke-width="3"/>
+  <text x="300" y="468" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="80" fill="#f6f2ea">
+    <tspan x="300" dy="0">Demon</tspan>
+    <tspan x="300" dy="92">Copperhead</tspan>
+  </text>
+  <text x="300" y="824" text-anchor="middle" font-family="Georgia, serif" font-size="24" letter-spacing="4" fill="#f6f2ea" fill-opacity="0.7">2026</text>
+</svg>

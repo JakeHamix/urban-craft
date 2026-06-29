@@ -12,6 +12,12 @@
 
   var lng = window.location.pathname.indexOf('/en/') !== -1 ? 'en' : 'cs';
 
+  // Resolves once translations are applied (or skipped, for Czech). motion.js
+  // waits on this before splitting [data-i18n] text into per-letter spans — the
+  // textContent swap below would otherwise clobber those spans on /en/.
+  var signalReady;
+  window.i18nReady = new Promise(function (resolve) { signalReady = resolve; });
+
   function applyTranslations() {
     // Text content
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -44,6 +50,7 @@
         document.documentElement.lang = lng;
         if (lng === 'en') applyTranslations(); // Czech stays as authored in the markup
         markActiveLang();
+        signalReady();
       }
     );
   }
@@ -53,7 +60,7 @@
     fetch('../assets/i18n/en.json')
       .then(function (r) { return r.json(); })
       .then(start)
-      .catch(function (e) { console.error('i18n: failed to load en.json', e); markActiveLang(); });
+      .catch(function (e) { console.error('i18n: failed to load en.json', e); markActiveLang(); signalReady(); });
   } else {
     start({});
   }
